@@ -229,3 +229,12 @@ test('CA14 – outra propriedade não registra pesagem/manejo nos animais e lote
   assert.match(painel, /0 atrasados 0 próximos/);
   assert.doesNotMatch(painel, /Estrela|Matrizes/);
 });
+
+// ---------------------------------------------------------------- correção encontrada no teste com o Firefox
+test('CA01 – após o login volta à página pedida, ignorando pedidos de arquivos (ex.: ícone do site)', async () => {
+  const c = cliente(base);
+  await c.get('/animais/1');                 // página pedida antes do login
+  await c.get('/icone-inexistente.png');     // pedido automático de arquivo feito pelo navegador
+  const r = await c.entrar('teste@vacaamarela.dev');
+  assert.equal(r.local, '/animais/1');
+});

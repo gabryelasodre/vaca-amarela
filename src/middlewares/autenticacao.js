@@ -2,7 +2,11 @@
 // (após "Sair", o botão Voltar do navegador não mostra os dados – CA01).
 function exigirLogin(req, res, next) {
   if (!req.session.usuario) {
-    if (req.method === 'GET') req.session.voltarPara = req.originalUrl;
+    // Guarda a página pedida para voltar a ela após o login – somente páginas HTML.
+    // (O Firefox pede /favicon.ico sozinho; sem este filtro o usuário caía nesse endereço após entrar.)
+    if (req.method === 'GET' && !/\.\w+$/.test(req.path) && req.accepts('html')) {
+      req.session.voltarPara = req.originalUrl;
+    }
     return res.redirect('/login');
   }
   res.set('Cache-Control', 'no-store');
