@@ -1,6 +1,6 @@
 {
   "name": "vaca-amarela",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Aplicação web responsiva para gestão do rebanho de pequenos pecuaristas",
   "main": "src/server.js",
   "private": true,

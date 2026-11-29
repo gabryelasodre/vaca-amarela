@@ -25,10 +25,10 @@ src/
   views/            páginas EJS (camada View)
   middlewares/      autenticação e mensagens
   validacao/        regras de validação dos formulários
-public/             CSS, JavaScript e imagens servidos ao navegador
+public/             CSS, JavaScript (envio seguro, formulário de manejo) e ícone
 db/schema.sql       criação das tabelas
 db/seed.sql         dados FICTÍCIOS para desenvolvimento
-test/               testes de integração (node:test)
+test/               testes de integração (node:test) e testes em navegador (test/e2e)
 docs/               diagramas e wireframes do projeto
 ```
 
@@ -58,6 +58,18 @@ npm test
 
 Para usar outro endereço de banco nos testes, defina `TEST_DATABASE_URL`.
 
+### Testes em navegador (opcionais)
+
+Com a aplicação rodando (`npm run dev`) e o Playwright instalado (`npm i -D playwright && npx playwright install`):
+
+```bash
+node test/e2e/envio-seguro.e2e.js chromium   # também: firefox | webkit
+node test/e2e/desempenho.e2e.js              # páginas principais em 4G simulado (CA13)
+```
+
+O primeiro simula perda de conexão ao salvar uma pesagem (sem conexão, recarga da página e
+resposta perdida seguida de reenvio) e confere no banco que existe exatamente 1 registro.
+
 ## Funcionalidades disponíveis
 
 | Sprint | Funcionalidade | Requisito |
@@ -66,6 +78,11 @@ Para usar outro endereço de banco nos testes, defina `TEST_DATABASE_URL`.
 | 02 | Login, sessão e proteção das páginas | RF01, RNF05 |
 | 02 | Cadastro, edição, inativação, busca e filtros de animais; histórico de lotes | RF02, RF03 |
 | 02 | Isolamento dos dados por propriedade | RNF06 |
+| 03 | Pesagens com histórico e ganho médio diário (GMD) | RF04 |
+| 03 | Manejo sanitário por animal e por lote, com registro individual e histórico na ficha | RF05 |
+| 03 | Alertas de manejos próximos (até 7 dias) e atrasados | RF06 |
+| 03 | Painel com totais por categoria e por lote, alertas e últimas pesagens | RF09 |
+| 03 | Envio seguro: rascunho no aparelho, aviso sem conexão e reenvio sem duplicidade | RNF03 |
 
 ## Privacidade
 

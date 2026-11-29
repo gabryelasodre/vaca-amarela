@@ -16,7 +16,7 @@ const CAPTURAS = process.argv[3] || null;
 
 (async () => {
   const sql = postgres(process.env.DATABASE_URL, { onnotice: () => {} });
-  const navegador = await playwright[NAVEGADOR].launch();
+  const navegador = await playwright[NAVEGADOR].launch({ env: { ...process.env, LANG: 'pt_BR.UTF-8' } });
   const contexto = await navegador.newContext({
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo',
   });
