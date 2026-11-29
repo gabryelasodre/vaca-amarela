@@ -66,4 +66,26 @@ async function recentes(propriedadeId, limite = 15) {
     .slice(0, limite);
 }
 
-module.exports = { registrarIndividual, registrarLote, doAnimal, recentes };
+// Aplicações pendentes (próxima aplicação vencida ou em até `prazo` dias) de animais ativos,
+// considerando só o registro mais recente de cada produto em cada animal.
+function pendentes(propriedadeId, prazo) {
+  return sql`
+    SELECT m.id, m.animal_id, a.numero, a.nome, m.manejo_coletivo_id, m.tipo, m.produto,
+           m.proxima_aplicacao, (m.proxima_aplicacao - CURRENT_DATE)::int AS dias,
+           lc.id AS lote_aplicacao_id, lc.nome AS lote_aplicacao
+      FROM manejo m
+      JOIN animal a ON a.id = m.animal_id
+      LEFT JOIN manejo_coletivo mc ON mc.id = m.manejo_coletivo_id
+      LEFT JOIN lote lc ON lc.id = mc.lote_id
+     WHERE a.propriedade_id = ${propriedadeId} AND a.situacao = 'ativo'
+       AND m.proxima_aplicacao IS NOT NULL
+       AND m.proxima_aplicacao <= CURRENT_DATE + ${prazo}::int
+       AND NOT EXISTS (
+             SELECT 1 FROM manejo m2
+              WHERE m2.animal_id = m.animal_id AND lower(m2.produto) = lower(m.produto)
+                AND (m2.data_aplicacao > m.data_aplicacao
+                     OR (m2.data_aplicacao = m.data_aplicacao AND m2.id > m.id)))
+     ORDER BY m.proxima_aplicacao, m.manejo_coletivo_id NULLS LAST, m.id`;
+}
+
+module.exports = { registrarIndividual, registrarLote, doAnimal, recentes, pendentes };

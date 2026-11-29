@@ -10,4 +10,13 @@ function resumoPorCategoria(propriedadeId) {
      ORDER BY categoria`;
 }
 
-module.exports = { resumoPorCategoria };
+function resumoPorLote(propriedadeId) {
+  return sql`
+    SELECT l.id, COALESCE(l.nome, 'Sem lote') AS nome, COUNT(*)::int AS total
+      FROM animal a LEFT JOIN lote l ON l.id = a.lote_id
+     WHERE a.propriedade_id = ${propriedadeId} AND a.situacao = 'ativo'
+     GROUP BY l.id, l.nome
+     ORDER BY l.nome NULLS LAST`;
+}
+
+module.exports = { resumoPorCategoria, resumoPorLote };

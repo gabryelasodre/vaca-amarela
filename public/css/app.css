@@ -113,3 +113,15 @@ form { margin: 0; }
 .lista-manejos li { display: flex; justify-content: space-between; gap: .75rem; padding: .6rem 0; border-bottom: 1px solid var(--borda); }
 .lista-manejos li:last-child { border-bottom: 0; }
 @media (min-width: 768px) { .acoes-duas { grid-template-columns: 1fr 1fr; } }
+.contadores { display: flex; gap: .35rem; }
+.selo { display: inline-block; border-radius: 999px; padding: .1rem .55rem; font-size: .8rem; font-weight: 800; }
+.selo-atrasado { background: #FDECEC; color: #7A1A12; border: 1px solid var(--alerta); }
+.selo-proximo { background: #FFF6D6; color: #5C4600; border: 1px solid var(--amarelo-escuro); }
+.lista-alertas { list-style: none; padding: 0; margin: 0; }
+.lista-alertas .alerta { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .65rem 0 .65rem .65rem;
+  border-bottom: 1px solid var(--borda); border-left: 4px solid transparent; }
+.lista-alertas .alerta:last-child { border-bottom: 0; }
+.alerta-atrasado { border-left-color: var(--alerta) !important; }
+.alerta-proximo { border-left-color: var(--amarelo) !important; }
+.lista-categorias a { color: var(--texto); }
+@media (min-width: 992px) { .grade-cartoes.tres, .conteudo > .grade-cartoes { grid-template-columns: repeat(3, 1fr); } }

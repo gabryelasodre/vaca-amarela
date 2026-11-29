@@ -4,6 +4,7 @@ const animais = require('../models/animalModel');
 const lotes = require('../models/loteModel');
 const manejos = require('../models/manejoModel');
 const { validarManejo, TIPOS } = require('../validacao/manejo');
+const alertas = require('../servicos/alertas');
 const { UUID, idValido, hojeISO } = require('../validacao/comum');
 
 async function telaFormulario(res, pid, valores, erros, status = 200) {
@@ -69,8 +70,11 @@ async function salvar(req, res, next) {
 async function listar(req, res, next) {
   try {
     const pid = req.session.usuario.propriedadeId;
+    const [recentes, pendentes] = await Promise.all([
+      manejos.recentes(pid), manejos.pendentes(pid, alertas.PRAZO_DIAS),
+    ]);
     res.render('manejos/lista', {
-      titulo: 'Manejos', ativo: 'manejos', tipos: TIPOS, recentes: await manejos.recentes(pid),
+      titulo: 'Manejos', ativo: 'manejos', tipos: TIPOS, recentes, alertas: alertas.agrupar(pendentes),
     });
   } catch (erro) { next(erro); }
 }

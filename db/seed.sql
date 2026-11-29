@@ -33,3 +33,25 @@ INSERT INTO animal (propriedade_id, numero, nome, sexo, categoria, lote_id) VALU
 
 INSERT INTO movimentacao_lote (animal_id, lote_origem_id, lote_destino_id, data)
 SELECT id, NULL, lote_id, criado_em::date FROM animal;
+
+-- Sprint 03 – pesagens e manejos fictícios, com datas relativas ao dia em que o script é executado
+-- (assim o painel sempre mostra um alerta "Próximo" e um "Atrasado" para demonstração).
+INSERT INTO pesagem (animal_id, data, peso_kg, id_requisicao) VALUES
+  (1, CURRENT_DATE - 90, 420.0, gen_random_uuid()),
+  (1, CURRENT_DATE - 60, 441.5, gen_random_uuid()),
+  (1, CURRENT_DATE - 30, 458.0, gen_random_uuid()),
+  (3, CURRENT_DATE - 60, 250.0, gen_random_uuid()),
+  (3, CURRENT_DATE - 30, 276.5, gen_random_uuid()),
+  (5, CURRENT_DATE - 60, 62.0, gen_random_uuid()),
+  (5, CURRENT_DATE - 30, 86.0, gen_random_uuid());
+
+INSERT INTO manejo_coletivo (lote_id, tipo, produto, data_aplicacao, proxima_aplicacao, id_requisicao) VALUES
+  (1, 'vacina', 'Vacina contra clostridioses', CURRENT_DATE - 175, CURRENT_DATE + 5, gen_random_uuid()),
+  (2, 'vermifugo', 'Vermífugo oral', CURRENT_DATE - 10, CURRENT_DATE + 80, gen_random_uuid());
+
+INSERT INTO manejo (animal_id, manejo_coletivo_id, tipo, produto, data_aplicacao, proxima_aplicacao)
+SELECT a.id, mc.id, mc.tipo, mc.produto, mc.data_aplicacao, mc.proxima_aplicacao
+  FROM manejo_coletivo mc JOIN animal a ON a.lote_id = mc.lote_id AND a.situacao = 'ativo';
+
+INSERT INTO manejo (animal_id, tipo, produto, data_aplicacao, proxima_aplicacao, observacoes, id_requisicao) VALUES
+  (3, 'vermifugo', 'Ivermectina 1%', CURRENT_DATE - 95, CURRENT_DATE - 5, 'Aplicação individual (dado fictício)', gen_random_uuid());

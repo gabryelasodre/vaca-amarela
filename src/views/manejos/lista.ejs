@@ -6,6 +6,8 @@
   <a class="btn btn-acao secundario" href="/manejos/novo?modo=animal">+ Manejo em um animal</a>
 </div>
 
+<%- include('../partials/alertas', { limite: 0 }) %>
+
 <section class="cartao" aria-labelledby="t-recentes">
   <h2 id="t-recentes">Últimos registros</h2>
   <% if (recentes.length === 0) { %><p class="vazio">Nenhum manejo registrado ainda.</p><% } else { %>

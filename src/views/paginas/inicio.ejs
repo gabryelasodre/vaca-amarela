@@ -6,6 +6,8 @@
   <strong class="numero-grande"><%= total %></strong>
 </section>
 
+<%- include('../partials/alertas', { limite: 5 }) %>
+
 <div class="grade-cartoes">
   <section class="cartao" aria-labelledby="t-categorias">
     <h2 id="t-categorias">Por categoria</h2>
@@ -14,21 +16,43 @@
     <% } else { %>
       <ul class="lista-categorias">
         <% categorias.forEach(function (c) { %>
-          <li><span class="text-capitalize"><%= c.categoria %></span><strong><%= c.total %></strong></li>
+          <li><a class="text-capitalize" href="/animais?categoria=<%= c.categoria %>"><%= c.categoria %></a><strong><%= c.total %></strong></li>
         <% }) %>
       </ul>
     <% } %>
   </section>
 
-  <section class="cartao" aria-labelledby="t-alertas">
-    <h2 id="t-alertas">Alertas de manejo</h2>
-    <p class="vazio">Os alertas de vacinas e vermífugos serão exibidos aqui (RF06 – Sprint 03).</p>
+  <section class="cartao" aria-labelledby="t-lotes">
+    <h2 id="t-lotes">Por lote</h2>
+    <% if (porLote.length === 0) { %>
+      <p class="vazio">Nenhum animal cadastrado ainda.</p>
+    <% } else { %>
+      <ul class="lista-categorias">
+        <% porLote.forEach(function (l) { %>
+          <li><% if (l.id) { %><a href="/animais?lote=<%= l.id %>"><%= l.nome %></a><% } else { %><span><%= l.nome %></span><% } %><strong><%= l.total %></strong></li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-pesagens">
+    <h2 id="t-pesagens">Últimas pesagens</h2>
+    <% if (ultimasPesagens.length === 0) { %>
+      <p class="vazio">Nenhuma pesagem registrada.</p>
+    <% } else { %>
+      <ul class="lista-categorias">
+        <% ultimasPesagens.forEach(function (p) { %>
+          <li><a href="/animais/<%= p.animal_id %>#pesagens">Nº <%= p.numero %><%= p.nome ? ' · ' + p.nome : '' %></a>
+              <span><strong><%= formatarPeso(p.peso_kg) %> kg</strong> <small class="text-muted"><%= formatarData(p.data) %></small></span></li>
+        <% }) %>
+      </ul>
+    <% } %>
   </section>
 </div>
 
 <div class="acoes-rapidas">
-  <a class="btn btn-acao" href="/animais">+ Cadastrar animal</a>
+  <a class="btn btn-acao" href="/animais/novo">+ Cadastrar animal</a>
   <a class="btn btn-acao secundario" href="/pesagens/nova">Registrar pesagem</a>
-  <a class="btn btn-acao secundario" href="/manejos">Registrar manejo</a>
+  <a class="btn btn-acao secundario" href="/manejos/novo?modo=lote">Registrar manejo</a>
 </div>
 <%- include('../partials/rodape') %>
