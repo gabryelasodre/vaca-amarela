@@ -1,0 +1,93 @@
+<%- include('../partials/topo') %>
+<a class="voltar" href="/manejos">← Manejos</a>
+<h1 class="titulo-pagina">Registrar manejo</h1>
+<% if (Object.keys(erros).length) { %>
+  <div class="aviso-erro" role="alert"><%= erros.geral || 'Corrija os campos indicados. Os demais dados foram mantidos.' %></div>
+<% } %>
+<form class="cartao formulario" id="form-manejo" method="post" action="/manejos" novalidate>
+  <input type="hidden" name="id_requisicao" value="<%= valores.id_requisicao %>">
+
+  <fieldset class="seletor-modo" aria-label="Aplicar em">
+    <legend class="form-label">Aplicar em *</legend>
+    <input type="radio" class="btn-check" name="modo" id="modo-animal" value="animal" <%= valores.modo !== 'lote' ? 'checked' : '' %>>
+    <label class="btn btn-opcao" for="modo-animal">Um animal</label>
+    <input type="radio" class="btn-check" name="modo" id="modo-lote" value="lote" <%= valores.modo === 'lote' ? 'checked' : '' %>>
+    <label class="btn btn-opcao" for="modo-lote">Um lote</label>
+  </fieldset>
+
+  <div class="grade-form mt-3">
+    <% if (valores.modo !== 'lote') { %>
+      <div class="largura-total">
+        <label class="form-label" for="animal_id">Animal *</label>
+        <select class="form-select campo <%= erros.animal_id ? 'is-invalid' : '' %>" id="animal_id" name="animal_id" required>
+          <option value="">Escolha pelo número</option>
+          <% animais.forEach(function (a) { %><option value="<%= a.id %>" <%= valores.animal_id === a.id ? 'selected' : '' %>>Nº <%= a.numero %><%= a.nome ? ' · ' + a.nome : '' %></option><% }) %>
+        </select>
+        <%- include('../partials/erro-campo', { campo: 'animal_id' }) %>
+      </div>
+    <% } else { %>
+      <div class="largura-total">
+        <label class="form-label" for="lote_id">Lote *</label>
+        <select class="form-select campo <%= erros.lote_id ? 'is-invalid' : '' %>" id="lote_id" name="lote_id" required>
+          <option value="">Escolha o lote</option>
+          <% lotes.forEach(function (l) { %><option value="<%= l.id %>" <%= valores.lote_id === l.id ? 'selected' : '' %>><%= l.nome %> (<%= l.animais %>)</option><% }) %>
+        </select>
+        <%- include('../partials/erro-campo', { campo: 'lote_id' }) %>
+      </div>
+      <% if (valores.lote_id && animaisDoLote.length) { %>
+        <fieldset class="largura-total lista-marcar" aria-describedby="ajuda-animais">
+          <legend class="form-label">Animais que receberam a aplicação</legend>
+          <p class="dica" id="ajuda-animais">Desmarque quem não foi tratado. <strong class="js-contagem"><%= marcados.length %></strong> de <%= animaisDoLote.length %> marcados.</p>
+          <% animaisDoLote.forEach(function (a) { %>
+            <label class="item-marcar">
+              <input class="form-check-input" type="checkbox" name="animais" value="<%= a.id %>" <%= marcados.includes(a.id) ? 'checked' : '' %>>
+              <span>Nº <strong><%= a.numero %></strong><%= a.nome ? ' · ' + a.nome : '' %> <small class="text-capitalize text-muted"><%= a.categoria %></small></span>
+            </label>
+          <% }) %>
+          <%- include('../partials/erro-campo', { campo: 'animais' }) %>
+        </fieldset>
+      <% } else if (valores.lote_id) { %>
+        <p class="largura-total vazio">Este lote não tem animais ativos.</p>
+      <% } %>
+    <% } %>
+    <div class="largura-total">
+      <button class="btn btn-acao secundario w-100 js-recarregar" type="submit" formmethod="get" formaction="/manejos/novo" formnovalidate>
+        <%= valores.modo === 'lote' ? 'Mostrar animais do lote' : 'Atualizar formulário' %>
+      </button>
+    </div>
+
+    <div>
+      <label class="form-label" for="tipo">Tipo *</label>
+      <select class="form-select campo <%= erros.tipo ? 'is-invalid' : '' %>" id="tipo" name="tipo" required>
+        <option value="">Escolha</option>
+        <% Object.keys(tipos).forEach(function (t) { %><option value="<%= t %>" <%= valores.tipo === t ? 'selected' : '' %>><%= tipos[t] %></option><% }) %>
+      </select>
+      <%- include('../partials/erro-campo', { campo: 'tipo' }) %>
+    </div>
+    <div>
+      <label class="form-label" for="produto">Produto *</label>
+      <input class="form-control campo <%= erros.produto ? 'is-invalid' : '' %>" id="produto" name="produto" maxlength="120" placeholder="Ex.: Vacina contra clostridioses" value="<%= valores.produto || '' %>" required>
+      <%- include('../partials/erro-campo', { campo: 'produto' }) %>
+    </div>
+    <div>
+      <label class="form-label" for="data_aplicacao">Data da aplicação *</label>
+      <input class="form-control campo <%= erros.data_aplicacao ? 'is-invalid' : '' %>" type="date" id="data_aplicacao" name="data_aplicacao" max="<%= hoje %>" value="<%= valores.data_aplicacao || '' %>" required>
+      <%- include('../partials/erro-campo', { campo: 'data_aplicacao' }) %>
+    </div>
+    <div>
+      <label class="form-label" for="proxima_aplicacao">Próxima aplicação</label>
+      <input class="form-control campo <%= erros.proxima_aplicacao ? 'is-invalid' : '' %>" type="date" id="proxima_aplicacao" name="proxima_aplicacao" value="<%= valores.proxima_aplicacao || '' %>">
+      <%- include('../partials/erro-campo', { campo: 'proxima_aplicacao' }) %>
+      <p class="dica">Se preenchida, gera alerta 7 dias antes.</p>
+    </div>
+    <div class="largura-total">
+      <label class="form-label" for="observacoes">Observações</label>
+      <textarea class="form-control campo" id="observacoes" name="observacoes" rows="2" maxlength="500"><%= valores.observacoes || '' %></textarea>
+      <%- include('../partials/erro-campo', { campo: 'observacoes' }) %>
+    </div>
+  </div>
+  <button class="btn btn-acao w-100 mt-3" type="submit">Salvar manejo</button>
+  <a class="btn btn-acao secundario w-100 mt-2" href="/manejos">Cancelar</a>
+</form>
+<script src="/js/manejo.js" defer></script>
+<%- include('../partials/rodape') %>

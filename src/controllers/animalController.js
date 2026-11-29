@@ -1,6 +1,8 @@
 const animais = require('../models/animalModel');
 const lotes = require('../models/loteModel');
 const pesagens = require('../models/pesagemModel');
+const manejos = require('../models/manejoModel');
+const { TIPOS } = require('../validacao/manejo');
 const { historicoComGMD } = require('../servicos/gmd');
 const { validarAnimal, CATEGORIAS, hojeISO } = require('../validacao/animal');
 
@@ -96,12 +98,12 @@ async function ficha(req, res, next) {
     const id = idValido(req.params.id);
     const animal = id && await animais.buscar(req.session.usuario.propriedadeId, id);
     if (!animal) return res.status(404).render('paginas/mensagem', naoEncontrado);
-    const [historico, listaPesagens] = await Promise.all([
-      animais.historicoLotes(animal.id), pesagens.doAnimal(animal.id),
+    const [historico, listaPesagens, sanitario] = await Promise.all([
+      animais.historicoLotes(animal.id), pesagens.doAnimal(animal.id), manejos.doAnimal(animal.id),
     ]);
     res.render('animais/ficha', {
       titulo: `Nº ${animal.numero}`, ativo: 'animais', animal, historico,
-      pesagens: historicoComGMD(listaPesagens),
+      pesagens: historicoComGMD(listaPesagens), sanitario, tipos: TIPOS,
     });
   } catch (erro) { next(erro); }
 }

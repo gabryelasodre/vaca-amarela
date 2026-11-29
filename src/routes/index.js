@@ -5,6 +5,7 @@ const autenticacao = require('../controllers/autenticacaoController');
 const animal = require('../controllers/animalController');
 const lote = require('../controllers/loteController');
 const pesagem = require('../controllers/pesagemController');
+const manejo = require('../controllers/manejoController');
 const { exigirLogin } = require('../middlewares/autenticacao');
 
 const rotas = Router();
@@ -35,7 +36,8 @@ rotas.get('/lotes', lote.listar);
 rotas.post('/lotes', lote.criar);
 rotas.get('/mais', painel.mais);
 
-// Área prevista para a Sprint 03 (ver Kanban)
-rotas.get('/manejos', painel.emConstrucao);
+rotas.get('/manejos', manejo.listar);
+rotas.get('/manejos/novo', manejo.novo);
+rotas.post('/manejos', manejo.salvar);
 
 module.exports = rotas;

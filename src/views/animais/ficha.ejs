@@ -51,6 +51,24 @@
       <small class="text-muted">GMD em kg/dia, calculado em relação à pesagem anterior.</small>
     <% } %>
   </section>
+  <section class="cartao" id="sanitario">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="mb-0">Histórico sanitário</h2>
+      <% if (animal.situacao === 'ativo') { %><a class="btn btn-acao btn-novo" href="/manejos/novo?modo=animal&animal=<%= animal.id %>">+ Manejo</a><% } %>
+    </div>
+    <% if (sanitario.length === 0) { %><p class="vazio">Nenhum manejo registrado.</p><% } else { %>
+      <ul class="lista-manejos">
+        <% sanitario.forEach(function (m) { %>
+          <li>
+            <div><strong><%= m.produto %></strong> <small class="text-muted"><%= tipos[m.tipo] %></small>
+              <br><small><%= m.lote ? 'Aplicado no lote ' + m.lote : 'Aplicação individual' %></small></div>
+            <div class="text-end"><%= formatarData(m.data_aplicacao) %>
+              <% if (m.proxima_aplicacao) { %><br><small class="text-muted">próxima <%= formatarData(m.proxima_aplicacao) %></small><% } %></div>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
 </div>
 
 <div class="acoes-rapidas">

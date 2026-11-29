@@ -1,0 +1,24 @@
+<%- include('../partials/topo') %>
+<h1 class="titulo-pagina">Manejos</h1>
+
+<div class="acoes-rapidas acoes-duas mb-3">
+  <a class="btn btn-acao" href="/manejos/novo?modo=lote">+ Manejo em um lote</a>
+  <a class="btn btn-acao secundario" href="/manejos/novo?modo=animal">+ Manejo em um animal</a>
+</div>
+
+<section class="cartao" aria-labelledby="t-recentes">
+  <h2 id="t-recentes">Últimos registros</h2>
+  <% if (recentes.length === 0) { %><p class="vazio">Nenhum manejo registrado ainda.</p><% } else { %>
+    <ul class="lista-manejos">
+      <% recentes.forEach(function (m) { %>
+        <li>
+          <div><strong><%= m.produto %></strong> <small class="text-muted"><%= tipos[m.tipo] %></small><br>
+            <small><%= m.modo === 'lote' ? 'Lote ' + m.lote + ' · ' + m.animais + ' animais' : 'Nº ' + m.numero + (m.nome ? ' · ' + m.nome : '') %></small></div>
+          <div class="text-end"><%= formatarData(m.data_aplicacao) %>
+            <% if (m.proxima_aplicacao) { %><br><small class="text-muted">próxima <%= formatarData(m.proxima_aplicacao) %></small><% } %></div>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</section>
+<%- include('../partials/rodape') %>
