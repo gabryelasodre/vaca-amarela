@@ -1,5 +1,6 @@
 // Pesagens (RF04): registro com validação no servidor e cálculo do GMD.
 const crypto = require('crypto');
+const { sucesso } = require('../servicos/resposta');
 const animais = require('../models/animalModel');
 const pesagens = require('../models/pesagemModel');
 const { calcularGMD, formatarGMD } = require('../servicos/gmd');
@@ -59,14 +60,14 @@ async function salvar(req, res, next) {
     const r = await pesagens.registrar(dados);
     if (r.duplicada) {
       req.session.aviso = 'Esta pesagem já tinha sido salva. Nenhum registro duplicado foi criado.';
-      return res.redirect(`/animais/${r.animalId}`);
+      return sucesso(req, res, `/animais/${r.animalId}`);
     }
     let msg = `Pesagem salva: ${String(dados.peso_kg).replace('.', ',')} kg.`;
     if (anterior && anterior.data < dados.data) {
       msg += ` GMD desde a pesagem anterior: ${formatarGMD(calcularGMD(anterior, dados))} kg/dia.`;
     }
     req.session.aviso = msg;
-    res.redirect(`/animais/${animal.id}`);
+    sucesso(req, res, `/animais/${animal.id}`);
   } catch (erro) { next(erro); }
 }
 

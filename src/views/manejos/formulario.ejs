@@ -4,7 +4,7 @@
 <% if (Object.keys(erros).length) { %>
   <div class="aviso-erro" role="alert"><%= erros.geral || 'Corrija os campos indicados. Os demais dados foram mantidos.' %></div>
 <% } %>
-<form class="cartao formulario" id="form-manejo" method="post" action="/manejos" novalidate>
+<form class="cartao formulario" id="form-manejo" method="post" action="/manejos" novalidate data-envio-seguro="manejo" data-restaurar="<%= Object.keys(erros).length ? 'nao' : 'sim' %>">
   <input type="hidden" name="id_requisicao" value="<%= valores.id_requisicao %>">
 
   <fieldset class="seletor-modo" aria-label="Aplicar em">
@@ -90,4 +90,5 @@
   <a class="btn btn-acao secundario w-100 mt-2" href="/manejos">Cancelar</a>
 </form>
 <script src="/js/manejo.js" defer></script>
+<script src="/js/envio-seguro.js" defer></script>
 <%- include('../partials/rodape') %>

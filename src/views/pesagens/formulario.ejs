@@ -4,7 +4,7 @@
 <% if (Object.keys(erros).length) { %>
   <div class="aviso-erro" role="alert"><%= erros.geral || 'Corrija os campos indicados. Os demais dados foram mantidos.' %></div>
 <% } %>
-<form class="cartao formulario" method="post" action="/pesagens" novalidate>
+<form class="cartao formulario" method="post" action="/pesagens" novalidate data-envio-seguro="pesagem" data-restaurar="<%= Object.keys(erros).length ? 'nao' : 'sim' %>">
   <input type="hidden" name="id_requisicao" value="<%= valores.id_requisicao %>">
   <div class="grade-form">
     <div class="largura-total">
@@ -30,4 +30,5 @@
   <button class="btn btn-acao w-100 mt-3" type="submit">Salvar pesagem</button>
   <a class="btn btn-acao secundario w-100 mt-2" href="<%= voltar %>">Cancelar</a>
 </form>
+<script src="/js/envio-seguro.js" defer></script>
 <%- include('../partials/rodape') %>

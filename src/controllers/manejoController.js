@@ -1,5 +1,6 @@
 // Manejo sanitário por animal ou por lote (RF05).
 const crypto = require('crypto');
+const { sucesso } = require('../servicos/resposta');
 const animais = require('../models/animalModel');
 const lotes = require('../models/loteModel');
 const manejos = require('../models/manejoModel');
@@ -63,7 +64,7 @@ async function salvar(req, res, next) {
     req.session.aviso = r.duplicada
       ? 'Este manejo já tinha sido salvo. Nenhum registro duplicado foi criado.'
       : `Manejo salvo: ${dados.produto} em ${r.total} ${r.total > 1 ? 'animais' : 'animal'}.`;
-    res.redirect(destino);
+    sucesso(req, res, destino);
   } catch (erro) { next(erro); }
 }
 

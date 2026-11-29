@@ -125,3 +125,8 @@ form { margin: 0; }
 .alerta-proximo { border-left-color: var(--amarelo) !important; }
 .lista-categorias a { color: var(--texto); }
 @media (min-width: 992px) { .grade-cartoes.tres, .conteudo > .grade-cartoes { grid-template-columns: repeat(3, 1fr); } }
+.aviso-envio { border-radius: 10px; padding: .75rem 1rem; margin-bottom: 1rem; font-weight: 600; }
+.aviso-offline, .aviso-falha, .aviso-sessao { background: #FDECEC; border: 1px solid var(--alerta); color: #7A1A12; }
+.aviso-online { background: #E7F6EC; border: 1px solid #1E7B3A; color: #14532D; }
+.aviso-rascunho { background: #FFF6D6; border: 1px solid var(--amarelo-escuro); color: #5C4600; }
+button[disabled] { opacity: .7; }
