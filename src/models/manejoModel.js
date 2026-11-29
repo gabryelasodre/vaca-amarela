@@ -1,6 +1,6 @@
 // Manejo sanitário (RF05). Toda aplicação gera UMA linha em `manejo` por animal tratado;
 // no manejo por lote, as linhas ficam vinculadas a um `manejo_coletivo`. Assim o histórico
-// de cada animal não depende do lote em que ele está hoje (CA07).
+// de cada animal não depende do lote em que ele está hoje (CA06, CA07).
 const sql = require('../config/db');
 
 const CAMPOS = ['tipo', 'produto', 'data_aplicacao', 'proxima_aplicacao', 'observacoes'];

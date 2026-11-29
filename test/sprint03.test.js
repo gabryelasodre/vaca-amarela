@@ -76,7 +76,20 @@ test('CA05 – peso e data inválidos são recusados e o valor digitado é manti
 });
 
 // ---------------------------------------------------------------- CA06 / CA07 / RF05
-test('CA06 – manejo no lote gera um registro para cada animal marcado', async () => {
+test('CA06 – manejo individual aparece no histórico sanitário com tipo, produto e datas', async () => {
+  const c = await logado();
+  const proxima = somarDias(hoje, 60);
+  const r = await c.post('/manejos', {
+    modo: 'animal', animal_id: '4', tipo: 'medicamento', produto: 'Antibiótico teste CA06', data_aplicacao: hoje,
+    proxima_aplicacao: proxima, id_requisicao: uuid(),
+  });
+  assert.equal(r.local, '/animais/4');
+  const ficha = texto((await c.get('/animais/4')).html);
+  const br = (iso) => iso.split('-').reverse().join('/');
+  assert.match(ficha, new RegExp(`Antibiótico teste CA06 Medicamento Aplicação individual ${br(hoje)} próxima ${br(proxima)}`));
+});
+
+test('CA07 – manejo no lote gera um registro para cada animal marcado', async () => {
   const c = await logado();
   const form = await c.get('/manejos/novo?modo=lote&lote=1');
   const marcados = [...form.html.matchAll(/name="animais" value="(\d+)" checked/g)].map((m) => m[1]);
@@ -84,7 +97,7 @@ test('CA06 – manejo no lote gera um registro para cada animal marcado', async 
 
   const id = uuid();
   const r = await c.post('/manejos', [
-    ['modo', 'lote'], ['lote_id', '1'], ['tipo', 'vermifugo'], ['produto', 'Vermífugo teste CA06'],
+    ['modo', 'lote'], ['lote_id', '1'], ['tipo', 'vermifugo'], ['produto', 'Vermífugo teste CA07L'],
     ['data_aplicacao', hoje], ['id_requisicao', id], ['animais', '1'], ['animais', '4'],   // nº 02 desmarcado
   ]);
   assert.equal(r.local, '/manejos');
@@ -92,7 +105,7 @@ test('CA06 – manejo no lote gera um registro para cada animal marcado', async 
     SELECT m.animal_id FROM manejo m JOIN manejo_coletivo mc ON mc.id = m.manejo_coletivo_id
      WHERE mc.id_requisicao = ${id} ORDER BY m.animal_id`;
   assert.deepEqual(linhas.map((l) => l.animal_id), [1, 4]);
-  assert.match(texto((await c.get('/manejos')).html), /Manejo salvo: Vermífugo teste CA06 em 2 animais/);
+  assert.match(texto((await c.get('/manejos')).html), /Manejo salvo: Vermífugo teste CA07L em 2 animais/);
 });
 
 test('CA07 – após trocar de lote, o histórico sanitário do animal continua completo', async () => {
@@ -112,7 +125,7 @@ test('CA07 – após trocar de lote, o histórico sanitário do animal continua 
   assert.doesNotMatch(fichaNovilha, /Vacina teste CA07/);
 });
 
-test('CA06 – não aceita animal que não está no lote nem animal de outra propriedade', async () => {
+test('CA07 / CA14 – manejo no lote não aceita animal de fora do lote nem de outra propriedade', async () => {
   const c = await logado();
   for (const animal of ['3', '6']) {          // 3 = Recria; 6 = outra propriedade
     const r = await c.post('/manejos', [
