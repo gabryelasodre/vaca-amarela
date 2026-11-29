@@ -15,7 +15,7 @@
       <% recentes.forEach(function (m) { %>
         <li>
           <div><strong><%= m.produto %></strong> <small class="text-muted"><%= tipos[m.tipo] %></small><br>
-            <small><%= m.modo === 'lote' ? 'Lote ' + m.lote + ' · ' + m.animais + ' animais' : 'Nº ' + m.numero + (m.nome ? ' · ' + m.nome : '') %></small></div>
+            <small><%= m.modo === 'lote' ? 'Lote ' + m.lote + ' · ' + m.animais + (m.animais === 1 ? ' animal' : ' animais') : 'Nº ' + m.numero + (m.nome ? ' · ' + m.nome : '') %></small></div>
           <div class="text-end"><%= formatarData(m.data_aplicacao) %>
             <% if (m.proxima_aplicacao) { %><br><small class="text-muted">próxima <%= formatarData(m.proxima_aplicacao) %></small><% } %></div>
         </li>
