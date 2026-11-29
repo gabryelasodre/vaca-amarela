@@ -24,8 +24,8 @@ function iniciarServidor() {
 // Cliente que guarda o cookie de sessão entre requisições, como um navegador.
 function cliente(base) {
   let cookie = '';
-  async function req(metodo, caminho, campos) {
-    const opcoes = { method: metodo, redirect: 'manual', headers: {} };
+  async function req(metodo, caminho, campos, cabecalhos = {}) {
+    const opcoes = { method: metodo, redirect: 'manual', headers: { ...cabecalhos } };
     if (cookie) opcoes.headers.cookie = cookie;
     if (campos) {
       opcoes.headers['content-type'] = 'application/x-www-form-urlencoded';
@@ -38,7 +38,8 @@ function cliente(base) {
   }
   return {
     get: (c) => req('GET', c),
-    post: (c, campos) => req('POST', c, campos || {}),
+    // campos: objeto ou lista de pares [nome, valor] (para campos repetidos, como caixas de seleção)
+    post: (c, campos, cabecalhos) => req('POST', c, campos || {}, cabecalhos),
     entrar: (email, senha = 'vaca123') => req('POST', '/login', { email, senha }),
   };
 }
