@@ -82,4 +82,14 @@ async function alterarSituacao(propriedadeId, id, situacao) {
   return r.count === 1;
 }
 
-module.exports = { listar, buscar, historicoLotes, femeas, criar, atualizar, alterarSituacao };
+// Animais ativos para os campos de escolha (pesagem e manejo).
+function ativos(propriedadeId, loteId = null) {
+  return sql`
+    SELECT a.id, a.numero, a.nome, a.categoria, a.lote_id
+      FROM animal a
+     WHERE a.propriedade_id = ${propriedadeId} AND a.situacao = 'ativo'
+       ${loteId ? sql`AND a.lote_id = ${loteId}` : sql``}
+     ORDER BY CASE WHEN a.numero ~ '^[0-9]+$' THEN lpad(a.numero, 12, '0') ELSE a.numero END`;
+}
+
+module.exports = { listar, buscar, historicoLotes, femeas, criar, atualizar, alterarSituacao, ativos };

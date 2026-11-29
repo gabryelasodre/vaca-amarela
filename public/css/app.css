@@ -92,3 +92,10 @@ form { margin: 0; }
 
 .filtros summary { font-weight: 700; cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: .35rem; }
 .filtro-ativo { font-weight: 600; color: var(--amarelo-escuro); font-size: .9rem; }
+
+/* Sprint 03 – pesagens, manejos, alertas e envio seguro */
+.dica { color: var(--texto-suave); font-size: .9rem; margin: .35rem 0 0; }
+.campo-grande { font-size: 1.35rem; font-weight: 700; }
+.resumo-gmd { margin-bottom: .5rem; }
+.resumo-gmd small { color: var(--texto-suave); }
+.tabela-pesagens th { color: var(--texto-suave); font-weight: 600; }

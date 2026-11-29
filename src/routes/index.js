@@ -4,6 +4,7 @@ const saude = require('../controllers/saudeController');
 const autenticacao = require('../controllers/autenticacaoController');
 const animal = require('../controllers/animalController');
 const lote = require('../controllers/loteController');
+const pesagem = require('../controllers/pesagemController');
 const { exigirLogin } = require('../middlewares/autenticacao');
 
 const rotas = Router();
@@ -26,6 +27,9 @@ rotas.get('/animais/:id/editar', animal.editar);
 rotas.post('/animais/:id', animal.salvar);
 rotas.post('/animais/:id/inativar', animal.inativar);
 rotas.post('/animais/:id/reativar', animal.reativar);
+
+rotas.get('/pesagens/nova', pesagem.nova);
+rotas.post('/pesagens', pesagem.salvar);
 
 rotas.get('/lotes', lote.listar);
 rotas.post('/lotes', lote.criar);

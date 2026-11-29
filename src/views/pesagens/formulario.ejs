@@ -1,0 +1,33 @@
+<%- include('../partials/topo') %>
+<a class="voltar" href="<%= voltar %>">← Voltar</a>
+<h1 class="titulo-pagina">Registrar pesagem</h1>
+<% if (Object.keys(erros).length) { %>
+  <div class="aviso-erro" role="alert"><%= erros.geral || 'Corrija os campos indicados. Os demais dados foram mantidos.' %></div>
+<% } %>
+<form class="cartao formulario" method="post" action="/pesagens" novalidate>
+  <input type="hidden" name="id_requisicao" value="<%= valores.id_requisicao %>">
+  <div class="grade-form">
+    <div class="largura-total">
+      <label class="form-label" for="animal_id">Animal *</label>
+      <select class="form-select campo <%= erros.animal_id ? 'is-invalid' : '' %>" id="animal_id" name="animal_id" required>
+        <option value="">Escolha pelo número</option>
+        <% animais.forEach(function (a) { %><option value="<%= a.id %>" <%= valores.animal_id === a.id ? 'selected' : '' %>>Nº <%= a.numero %><%= a.nome ? ' · ' + a.nome : '' %></option><% }) %>
+      </select>
+      <%- include('../partials/erro-campo', { campo: 'animal_id' }) %>
+      <% if (anterior) { %><p class="dica">Última pesagem: <strong><%= String(Number(anterior.peso_kg)).replace('.', ',') %> kg</strong> em <%= anterior.data.split('-').reverse().join('/') %></p><% } %>
+    </div>
+    <div>
+      <label class="form-label" for="peso_kg">Peso (kg) *</label>
+      <input class="form-control campo campo-grande <%= erros.peso_kg ? 'is-invalid' : '' %>" id="peso_kg" name="peso_kg" inputmode="decimal" autocomplete="off" placeholder="Ex.: 350,5" value="<%= valores.peso_texto || '' %>" required>
+      <%- include('../partials/erro-campo', { campo: 'peso_kg' }) %>
+    </div>
+    <div>
+      <label class="form-label" for="data">Data *</label>
+      <input class="form-control campo <%= erros.data ? 'is-invalid' : '' %>" type="date" id="data" name="data" max="<%= hoje %>" value="<%= valores.data || '' %>" required>
+      <%- include('../partials/erro-campo', { campo: 'data' }) %>
+    </div>
+  </div>
+  <button class="btn btn-acao w-100 mt-3" type="submit">Salvar pesagem</button>
+  <a class="btn btn-acao secundario w-100 mt-2" href="<%= voltar %>">Cancelar</a>
+</form>
+<%- include('../partials/rodape') %>

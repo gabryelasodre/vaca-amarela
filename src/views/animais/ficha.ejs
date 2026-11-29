@@ -28,8 +28,28 @@
         <% }) %>
       </ul>
     <% } %>
-    <h2 class="mt-3">Pesagens e manejos</h2>
-    <p class="vazio">Disponíveis a partir da Sprint 03 (RF04 e RF05).</p>
+  </section>
+  <section class="cartao" id="pesagens">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="mb-0">Pesagens</h2>
+      <% if (animal.situacao === 'ativo') { %><a class="btn btn-acao btn-novo" href="/pesagens/nova?animal=<%= animal.id %>">+ Pesagem</a><% } %>
+    </div>
+    <% if (pesagens.linhas.length === 0) { %><p class="vazio">Nenhuma pesagem registrada.</p><% } else { %>
+      <% if (pesagens.resumo) { %>
+        <p class="resumo-gmd">GMD do período: <strong><%= formatarGMD(pesagens.resumo.gmd) %> kg/dia</strong>
+          <small>(<%= pesagens.resumo.ganho >= 0 ? '+' : '' %><%= formatarPeso(pesagens.resumo.ganho.toFixed(1)) %> kg em <%= pesagens.resumo.dias %> dias)</small></p>
+      <% } %>
+      <table class="table table-sm tabela-pesagens mb-0">
+        <thead><tr><th>Data</th><th class="text-end">Peso</th><th class="text-end">GMD</th></tr></thead>
+        <tbody>
+          <% pesagens.linhas.slice().reverse().forEach(function (p) { %>
+            <tr><td><%= formatarData(p.data) %></td><td class="text-end"><%= formatarPeso(p.peso_kg) %> kg</td>
+                <td class="text-end"><%= p.gmd === null ? '—' : formatarGMD(p.gmd) %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <small class="text-muted">GMD em kg/dia, calculado em relação à pesagem anterior.</small>
+    <% } %>
   </section>
 </div>
 

@@ -11,6 +11,10 @@ const producao = process.env.NODE_ENV === 'production';
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+// Funções de formatação disponíveis em todas as páginas
+app.locals.formatarGMD = require('./servicos/gmd').formatarGMD;
+app.locals.formatarData = require('./validacao/comum').formatarData;
+app.locals.formatarPeso = (v) => String(Number(v)).replace('.', ',');
 if (producao) app.set('trust proxy', 1);            // atrás do Nginx (HTTPS)
 
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
