@@ -1,6 +1,6 @@
 {
   "name": "vaca-amarela",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Aplicação web responsiva para gestão do rebanho de pequenos pecuaristas",
   "main": "src/server.js",
   "private": true,
@@ -11,7 +11,10 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "db:setup": "node scripts/db-setup.js",
-    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\""
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "db:estrutura": "node scripts/db-setup.js --sem-dados",
+    "backup": "bash scripts/backup.sh",
+    "criar-usuario": "node scripts/criar-usuario.js"
   },
   "license": "MIT",
   "dependencies": {

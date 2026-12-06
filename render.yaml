@@ -1,0 +1,21 @@
+# Publicação no Render (alternativa gratuita da seção 6.10 do relatório) – card #9 / #20.
+# O banco fica no Neon (PostgreSQL gratuito): copie a connection string para DATABASE_URL.
+# Ainda NÃO publicado: ver docs/publicacao.md.
+services:
+  - type: web
+    name: vaca-amarela
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /saude
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false            # informada no painel do Render (Neon, com ?sslmode=require)
+      - key: DATABASE_SSL
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true    # valor aleatório gerado pelo Render
