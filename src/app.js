@@ -4,10 +4,17 @@ const express = require('express');
 const session = require('express-session');
 const { SessaoPostgres } = require('./config/sessao');
 const { avisos } = require('./middlewares/autenticacao');
+const { cabecalhosSeguranca } = require('./middlewares/seguranca');
 const rotas = require('./routes');
 
 const app = express();
 const producao = process.env.NODE_ENV === 'production';
+
+// Em produção, a aplicação não sobe com a chave de sessão de desenvolvimento.
+if (producao && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32)) {
+  throw new Error('Defina SESSION_SECRET (mínimo de 32 caracteres) antes de iniciar em produção.');
+}
+app.disable('x-powered-by');
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -17,6 +24,7 @@ app.locals.formatarData = require('./validacao/comum').formatarData;
 app.locals.formatarPeso = (v) => String(Number(v)).replace('.', ',');
 if (producao) app.set('trust proxy', 1);            // atrás do Nginx (HTTPS)
 
+app.use(cabecalhosSeguranca);
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 app.use(express.static(path.join(__dirname, '..', 'public'), { maxAge: '7d' }));
 // Bootstrap servido localmente (sem CDN externa) para reduzir dependência de rede.

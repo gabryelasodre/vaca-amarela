@@ -63,8 +63,5 @@
     <% } %>
   </section>
 </div>
-<script>
-  // Em telas grandes os filtros ficam sempre abertos na coluna lateral.
-  if (window.matchMedia('(min-width: 768px)').matches) document.querySelector('.filtros').open = true;
-</script>
+<script src="/js/lista.js" defer></script>
 <%- include('../partials/rodape') %>
