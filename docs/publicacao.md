@@ -26,7 +26,7 @@
    ```
 3. Criar conta no **Render** com o GitHub → *New* → *Blueprint* → repositório `vaca-amarela`
    (o `render.yaml` é lido automaticamente) → informar `DATABASE_URL`.
-4. Conferir: `https://<nome>.onrender.com/saude` responde `{"status":"ok","banco":"conectado"}`
+4. Conferir: `https://<nome>.onrender.com/saude` responde `{"aplicacao":"ok","banco":"ok",...}`
    e o endereço abre com cadeado (HTTPS do próprio Render).
 5. Backup: o Neon guarda o histórico do banco (restauração para um ponto no tempo); além disso,
    rodar `bash scripts/backup.sh` com a `DATABASE_URL` do Neon e guardar o arquivo fora do servidor.
