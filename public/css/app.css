@@ -66,7 +66,7 @@ body.publico { padding-bottom: 0; }
 .aviso-sucesso { background: #E7F6EC; border: 1px solid #1E7B3A; color: #14532D; border-radius: 10px; padding: .75rem 1rem; margin-bottom: 1rem; font-weight: 600; }
 .aviso-erro { background: #FDECEC; border: 1px solid var(--alerta); color: #7A1A12; border-radius: 10px; padding: .75rem 1rem; margin-bottom: 1rem; font-weight: 600; }
 .erro-campo { color: var(--alerta); font-size: .9rem; font-weight: 600; margin-top: .25rem; }
-.btn-novo { min-height: 44px; padding: 0 1rem; }
+.btn-novo { min-height: 48px; padding: 0 1rem; display: inline-flex; align-items: center; }
 .filtros-linha { display: grid; gap: .5rem; margin-top: .75rem; }
 .lista-animais { list-style: none; padding: 0; }
 .lista-animais li { border-bottom: 1px solid var(--borda); }
@@ -130,3 +130,5 @@ form { margin: 0; }
 .aviso-online { background: #E7F6EC; border: 1px solid #1E7B3A; color: #14532D; }
 .aviso-rascunho { background: #FFF6D6; border: 1px solid var(--amarelo-escuro); color: #5C4600; }
 button[disabled] { opacity: .7; }
+/* Sprint 04 – título dos grupos de opções com o mesmo tamanho dos demais rótulos em todos os navegadores */
+legend.form-label { font-size: 1rem; float: none; width: auto; margin-bottom: .5rem; }
