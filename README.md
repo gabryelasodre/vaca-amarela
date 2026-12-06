@@ -4,6 +4,11 @@ Aplicação web responsiva para gestão do rebanho de pequenos pecuaristas: cada
 
 Projeto extensionista da disciplina **Programação Web Aplicada** (Análise e Desenvolvimento de Sistemas – UniEVANGÉLICA, 2026/2), desenvolvido com a **Fazenda Barreiro** (Niquelândia/GO) como propriedade piloto.
 
+**Situação ao final do projeto (Sprint 04, 06/12/2026):** MVP (RF01 a RF06 e RF09) implementado e
+testado localmente; **ainda não publicado** – a publicação está preparada em
+[docs/publicacao.md](docs/publicacao.md). Os incrementos opcionais RF07, RF08 e RF10 não foram
+implementados. Guia para a fazenda: [docs/guia-de-uso.md](docs/guia-de-uso.md).
+
 ## Tecnologias
 
 - Node.js 20+ e Express (servidor, rotas e regras de negócio)
@@ -65,10 +70,19 @@ Com a aplicação rodando (`npm run dev`) e o Playwright instalado (`npm i -D pl
 ```bash
 node test/e2e/envio-seguro.e2e.js chromium   # também: firefox | webkit
 node test/e2e/desempenho.e2e.js              # páginas principais em 4G simulado (CA13)
+node test/e2e/responsividade.e2e.js chromium # 360, 390, 768 e 1280 px (também firefox | webkit)
 ```
 
 O primeiro simula perda de conexão ao salvar uma pesagem (sem conexão, recarga da página e
 resposta perdida seguida de reenvio) e confere no banco que existe exatamente 1 registro.
+
+### Backup e restauração
+
+```bash
+npm run backup                     # cria backups/vaca-amarela-AAAAMMDD-HHMM.dump
+bash scripts/restaurar.sh <arquivo>   # restaura (pede confirmação)
+bash scripts/testar-backup.sh      # teste completo no banco de teste
+```
 
 ## Funcionalidades disponíveis
 
@@ -83,6 +97,11 @@ resposta perdida seguida de reenvio) e confere no banco que existe exatamente 1 
 | 03 | Alertas de manejos próximos (até 7 dias) e atrasados | RF06 |
 | 03 | Painel com totais por categoria e por lote, alertas e últimas pesagens | RF09 |
 | 03 | Envio seguro: rascunho no aparelho, aviso sem conexão e reenvio sem duplicidade | RNF03 |
+| 04 | Cabeçalhos de segurança, limite de tentativas de login, configuração de produção | RNF05, RNF06 |
+| 04 | Backup e restauração do banco; criação do usuário da fazenda; guia de publicação | RNF07 |
+| 04 | Botões com 48 px em todas as telas; testes de responsividade em 3 navegadores | RNF01, RNF02 |
+| 04 | Guia de uso para a fazenda | – |
+| – | Não implementado: reprodução, saídas e relatório exportável | RF07, RF08, RF10 |
 
 ## Privacidade
 
