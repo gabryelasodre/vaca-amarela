@@ -22,16 +22,8 @@ async function inicio(req, res, next) {
   }
 }
 
-function emConstrucao(req, res) {
-  const area = req.path.replace('/', '');
-  res.render('paginas/mensagem', {
-    titulo: 'Em construção', ativo: area,
-    texto: 'Esta área será desenvolvida nas próximas sprints do projeto.',
-  });
-}
-
 function mais(req, res) {
   res.render('paginas/mais', { titulo: 'Mais', ativo: 'mais' });
 }
 
-module.exports = { inicio, emConstrucao, mais };
+module.exports = { inicio, mais };

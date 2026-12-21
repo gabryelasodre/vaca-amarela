@@ -175,3 +175,59 @@ test('Datas – data de nascimento que não existe (31/02) é recusada sem erro 
   const [{ n }] = await sql`SELECT COUNT(*)::int AS n FROM animal WHERE numero = '902'`;
   assert.equal(n, 0);
 });
+
+// ---------------------------------------------------------------- revisão – itens menores
+const limite = require('../src/servicos/limiteLogin');
+
+test('Segurança – 20 senhas erradas do mesmo endereço, em e-mails diferentes, bloqueiam o endereço', () => {
+  const ip = '203.0.113.7'; const agora = Date.now();
+  for (let i = 0; i < limite.MAX_FALHAS_IP; i += 1) limite.registrarFalha(ip, `conta${i}@exemplo.com`, agora);
+  assert.equal(limite.bloqueado(ip, 'nunca-tentado@exemplo.com', agora), true);
+  assert.equal(limite.bloqueado('203.0.113.8', 'conta0@exemplo.com', agora), false, 'outro endereço segue livre');
+  // Um login correto libera o e-mail, mas não zera a contagem do endereço
+  limite.limpar(ip, 'conta0@exemplo.com');
+  assert.equal(limite.bloqueado(ip, 'conta0@exemplo.com', agora), true);
+  // Depois de 15 minutos, tudo é liberado
+  assert.equal(limite.bloqueado(ip, 'conta0@exemplo.com', agora + limite.JANELA_MS + 1), false);
+});
+
+test('Segurança – a tabela de tentativas de login tem tamanho máximo (não esgota a memória)', () => {
+  const agora = Date.now();
+  for (let i = 0; i < limite.MAX_ENTRADAS + 500; i += 1) {
+    limite.registrarFalha(`198.51.${Math.floor(i / 250)}.${i % 250}`, `x${i}@exemplo.com`, agora);
+  }
+  assert.ok(limite.tamanho() <= limite.MAX_ENTRADAS, `tamanho: ${limite.tamanho()}`);
+});
+
+test('Segurança – formulário enviado a partir de outro site é recusado (CSRF)', async () => {
+  const c = await logado();
+  const externo = await c.post('/lotes', { nome: 'Lote forjado' }, { 'sec-fetch-site': 'cross-site' });
+  assert.equal(externo.status, 403);
+  assert.match(externo.html, /Envio recusado/);
+  const vizinho = await c.post('/lotes', { nome: 'Lote forjado' }, { 'sec-fetch-site': 'same-site' });
+  assert.equal(vizinho.status, 403);
+  const [{ n }] = await sql`SELECT COUNT(*)::int AS n FROM lote WHERE nome = 'Lote forjado'`;
+  assert.equal(n, 0);
+  // O próprio sistema continua enviando normalmente
+  const proprio = await c.post('/lotes', { nome: 'Lote legítimo' }, { 'sec-fetch-site': 'same-origin' });
+  assert.equal(proprio.status, 302);
+});
+
+test('Robustez – falha do banco durante o tratamento de um erro mostra a página de erro (servidor não cai)', async () => {
+  const lotes = require('../src/models/loteModel');
+  const { criar, listar } = lotes;
+  const original = console.error;
+  lotes.criar = async () => { const e = new Error('duplicado'); e.code = '23505'; throw e; };
+  lotes.listar = async () => { throw new Error('banco indisponível (simulado)'); };
+  console.error = () => {};
+  try {
+    const c = await logado();
+    const r = await c.post('/lotes', { nome: 'Qualquer' });
+    assert.equal(r.status, 500);
+    assert.match(r.html, /Algo deu errado/);
+  } finally {
+    Object.assign(lotes, { criar, listar });
+    console.error = original;
+  }
+  assert.equal((await fetch(`${base}/saude`)).status, 200, 'servidor continua no ar');
+});

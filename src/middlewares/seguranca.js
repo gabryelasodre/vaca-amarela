@@ -31,4 +31,21 @@ function cabecalhosSeguranca(req, res, next) {
   next();
 }
 
-module.exports = { cabecalhosSeguranca, CSP };
+// Proteção contra envio forjado de formulário por outro site (CSRF), em duas camadas:
+// 1. o cookie de sessão é SameSite=Lax (app.js): o navegador não o envia em POST vindo de outro site;
+// 2. aqui, todo POST que o navegador marca como vindo de outro site (cabeçalho Sec-Fetch-Site,
+//    enviado por todos os navegadores atuais) é recusado. "same-origin" = página do próprio
+//    sistema; "none" = ação direta do usuário. Pedidos sem o cabeçalho (navegadores antigos,
+//    scripts e testes) seguem protegidos pela camada 1.
+const ORIGENS_ACEITAS = ['same-origin', 'none'];
+
+function recusarEnvioExterno(req, res, next) {
+  const origem = req.get('Sec-Fetch-Site');
+  if (req.method !== 'POST' || !origem || ORIGENS_ACEITAS.includes(origem)) return next();
+  res.status(403).render('paginas/mensagem', {
+    titulo: 'Envio recusado', ativo: '',
+    texto: 'O formulário não foi enviado a partir do Vaca Amarela. Abra o sistema pelo endereço de sempre e tente novamente.',
+  });
+}
+
+module.exports = { cabecalhosSeguranca, recusarEnvioExterno, CSP };

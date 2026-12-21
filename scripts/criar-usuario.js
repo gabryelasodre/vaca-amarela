@@ -3,9 +3,9 @@
 // Uso:
 //   node scripts/criar-usuario.js --propriedade "Fazenda Barreiro" --municipio "Niquelândia/GO" \
 //        --nome "Administrador" --email admin@exemplo.com
-// A senha é pedida no terminal (mínimo de 8 caracteres) e guardada somente como hash bcrypt.
+// A senha é pedida duas vezes no terminal, sem aparecer na tela (mínimo de 8 caracteres),
+// e guardada somente como hash bcrypt.
 require('dotenv').config();
-const readline = require('readline');
 const bcrypt = require('bcryptjs');
 const sql = require('../src/config/db');
 
@@ -14,10 +14,39 @@ function argumento(nome) {
   return i > 0 ? String(process.argv[i + 1] || '').trim() : '';
 }
 
-function perguntarSenha() {
-  if (process.env.SENHA_INICIAL) return Promise.resolve(process.env.SENHA_INICIAL);
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  return new Promise((ok) => rl.question('Senha do novo usuário: ', (s) => { rl.close(); ok(s); }));
+// Lê uma linha do terminal sem mostrar o que é digitado (a senha não fica visível na tela).
+function lerOculto(pergunta) {
+  return new Promise((ok, falha) => {
+    const { stdin, stdout } = process;
+    let valor = '';
+    function encerrar() {
+      stdin.removeListener('data', aoDigitar);
+      stdin.setRawMode(false);
+      stdin.pause();
+      stdout.write('\n');
+    }
+    function aoDigitar(teclas) {
+      for (const c of teclas) {
+        if (c === '\r' || c === '\n') { encerrar(); ok(valor); return; }
+        if (c === '\u0003') { encerrar(); falha(new Error('Cancelado.')); return; }   // Ctrl+C
+        if (c === '\u007f' || c === '\b') valor = valor.slice(0, -1);              // apagar
+        else if (c >= ' ') valor += c;
+      }
+    }
+    stdout.write(pergunta);
+    stdin.setRawMode(true);
+    stdin.setEncoding('utf8');
+    stdin.resume();
+    stdin.on('data', aoDigitar);
+  });
+}
+
+async function perguntarSenha() {
+  if (process.env.SENHA_INICIAL) return process.env.SENHA_INICIAL;
+  if (!process.stdin.isTTY) throw new Error('Execute o script em um terminal para digitar a senha.');
+  const senha = await lerOculto('Senha do novo usuário: ');
+  if (senha !== await lerOculto('Repita a senha: ')) throw new Error('As senhas digitadas não conferem.');
+  return senha;
 }
 
 (async () => {

@@ -2,6 +2,10 @@ const bcrypt = require('bcryptjs');
 const usuarios = require('../models/usuarioModel');
 const limite = require('../servicos/limiteLogin');
 
+// Quando o e-mail não existe, a senha é comparada com este hash mesmo assim: a resposta leva
+// o mesmo tempo nos dois casos e não revela quais e-mails estão cadastrados.
+const HASH_FICTICIO = bcrypt.hashSync('nenhum-usuario-tem-esta-senha', 10);
+
 function formulario(req, res) {
   if (req.session.usuario) return res.redirect('/');
   res.render('paginas/login', { titulo: 'Entrar', ativo: '', email: '', erro: null });
@@ -18,7 +22,8 @@ async function entrar(req, res, next) {
       });
     }
     const usuario = email && senha ? await usuarios.buscarPorEmail(email) : null;
-    const ok = usuario ? await bcrypt.compare(senha, usuario.senha_hash) : false;
+    const confere = await bcrypt.compare(senha, usuario ? usuario.senha_hash : HASH_FICTICIO);
+    const ok = Boolean(usuario) && confere;
     if (!ok) {
       limite.registrarFalha(req.ip, email);
       return res.status(401).render('paginas/login', {

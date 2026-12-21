@@ -4,7 +4,7 @@ const express = require('express');
 const session = require('express-session');
 const { SessaoPostgres } = require('./config/sessao');
 const { avisos } = require('./middlewares/autenticacao');
-const { cabecalhosSeguranca } = require('./middlewares/seguranca');
+const { cabecalhosSeguranca, recusarEnvioExterno } = require('./middlewares/seguranca');
 const rotas = require('./routes');
 
 const app = express();
@@ -41,6 +41,7 @@ app.use(session({
   cookie: { httpOnly: true, sameSite: 'lax', secure: producao, maxAge: 8 * 60 * 60 * 1000 },
 }));
 app.use(avisos);
+app.use(recusarEnvioExterno);
 
 app.use(rotas);
 
@@ -56,6 +57,7 @@ app.use((req, res) => {
 // eslint-disable-next-line no-unused-vars
 app.use((erro, req, res, next) => {
   console.error(erro);
+  if (res.headersSent) return next(erro);   // resposta já começou: o Express encerra a conexão
   res.status(500).render('paginas/mensagem', {
     titulo: 'Algo deu errado', ativo: '',
     texto: 'Não foi possível carregar as informações agora. Verifique a conexão e tente novamente.',
