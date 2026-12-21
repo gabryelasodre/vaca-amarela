@@ -155,3 +155,23 @@ test('Privacidade – páginas com dados do rebanho não ficam guardadas em cach
     assert.match(r.cabecalhos.get('cache-control'), /no-store/, caminho);
   }
 });
+
+// ---------------------------------------------------------------- revisão – datas
+test('Datas – "hoje" segue o horário de Brasília, mesmo com o servidor em UTC', () => {
+  // 22h30 de 21/12 em Brasília já é 22/12 em UTC (Render e EC2 rodam em UTC)
+  assert.equal(hojeISO(new Date('2026-12-21T22:30:00-03:00')), '2026-12-21');
+  assert.equal(hojeISO(new Date('2026-12-21T23:59:59-03:00')), '2026-12-21');
+  assert.equal(hojeISO(new Date('2026-12-22T00:00:00-03:00')), '2026-12-22');
+  assert.equal(hojeISO(new Date('2026-12-22T02:00:00Z')), '2026-12-21');
+});
+
+test('Datas – data de nascimento que não existe (31/02) é recusada sem erro no servidor', async () => {
+  const c = await logado();
+  const r = await c.post('/animais', {
+    numero: '902', sexo: 'F', categoria: 'matriz', data_nascimento: '2026-02-31',
+  });
+  assert.equal(r.status, 422);
+  assert.match(r.html, /Data inválida/);
+  const [{ n }] = await sql`SELECT COUNT(*)::int AS n FROM animal WHERE numero = '902'`;
+  assert.equal(n, 0);
+});

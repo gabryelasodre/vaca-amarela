@@ -1,13 +1,10 @@
 // Validação dos dados do formulário de animal (executada no servidor).
+const { dataValida, hojeISO } = require('./comum');
+
 const CATEGORIAS = {
   matriz: 'F', novilha: 'F', bezerra: 'F',
   touro: 'M', boi: 'M', garrote: 'M', bezerro: 'M',
 };
-
-function hojeISO() {
-  const d = new Date();
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-}
 
 function inteiroOuNulo(v) {
   if (v === undefined || v === null || String(v).trim() === '') return null;
@@ -44,9 +41,8 @@ function validarAnimal(corpo) {
     erros.categoria = `A categoria "${dados.categoria}" não combina com o sexo escolhido.`;
   }
   if (dados.data_nascimento) {
-    const valida = /^\d{4}-\d{2}-\d{2}$/.test(dados.data_nascimento)
-      && !Number.isNaN(Date.parse(dados.data_nascimento));
-    if (!valida) erros.data_nascimento = 'Data inválida.';
+    // dataValida rejeita datas que não existem no calendário (ex.: 31/02), que o banco recusaria.
+    if (!dataValida(dados.data_nascimento)) erros.data_nascimento = 'Data inválida.';
     else if (dados.data_nascimento > hojeISO()) erros.data_nascimento = 'A data de nascimento não pode ser futura.';
   }
   if (Number.isNaN(dados.lote_id)) erros.lote_id = 'Lote inválido.';

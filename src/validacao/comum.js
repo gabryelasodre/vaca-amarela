@@ -1,7 +1,18 @@
 // Funções de validação compartilhadas pelos formulários de pesagem e manejo.
-const { hojeISO } = require('./animal');
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+// Data de hoje (AAAA-MM-DD) no horário de Brasília, qualquer que seja o fuso do servidor
+// (Render e EC2 rodam em UTC: sem isto, das 21h à meia-noite "hoje" já seria amanhã).
+// O banco usa o mesmo fuso (TimeZone da conexão em src/config/db.js).
+const FUSO = 'America/Sao_Paulo';
+const formatoDia = new Intl.DateTimeFormat('en-CA', {
+  timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+function hojeISO(agora = new Date()) {
+  const p = Object.fromEntries(formatoDia.formatToParts(agora).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
 
 const texto = (v) => (v === undefined || v === null ? '' : String(v).trim());
 
